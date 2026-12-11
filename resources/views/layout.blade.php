@@ -12,9 +12,8 @@
         <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
         <header class="border-b border-line bg-white">
             <div class="page-width flex min-h-17 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-                <a href="{{ route('home') }}" class="brand" aria-label="Flumen, início">
-                    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-                    Flumen
+                <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center" aria-label="Flumen Hydrotech, início">
+                    <img src="{{ asset('flumen-logo.png') }}" alt="" width="700" height="198" class="h-auto w-30 sm:w-42">
                 </a>
 
                 <nav aria-label="Acesso à conta" class="flex items-center gap-4 sm:gap-6">

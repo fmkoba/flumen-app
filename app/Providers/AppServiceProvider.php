@@ -40,10 +40,10 @@ class AppServiceProvider extends ServiceProvider
 
         VerifyEmail::toMailUsing(fn (User $user, string $url): MailMessage => (new MailMessage)
             ->subject('Confirme seu e-mail no Flumen')
-            ->greeting('Olá, '.$user->name.'!')
-            ->line('Confirme seu e-mail para ativar sua conta no Flumen.')
             ->action('Confirmar meu e-mail', $url)
-            ->line('Se você não criou esta conta, pode ignorar este e-mail.')
-            ->salutation('Equipe Flumen'));
+            ->view(['mail.verify-email', 'mail.verify-email-text'], [
+                'name' => $user->name,
+                'expiresInMinutes' => config('auth.verification.expire', 60),
+            ]));
     }
 }

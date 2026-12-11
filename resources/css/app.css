@@ -33,27 +33,6 @@
         @apply sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-3;
     }
 
-    .brand {
-        @apply inline-flex items-center gap-2.5 text-[1.6rem] leading-none font-bold tracking-[-0.06em];
-    }
-
-    .brand-mark {
-        @apply flex size-8 shrink-0 flex-col justify-center gap-[3px] rounded-[9px] bg-navy px-[7px];
-    }
-
-    .brand-mark i {
-        @apply block h-[3px] rounded-full bg-pale;
-        transform: skewY(-15deg);
-    }
-
-    .brand-mark i:nth-child(2) {
-        @apply ml-1;
-    }
-
-    .brand-mark i:nth-child(3) {
-        @apply mr-1;
-    }
-
     .button {
         @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-5 rounded-lg border border-transparent px-5 text-sm font-bold transition-colors;
     }

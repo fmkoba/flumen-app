@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
@@ -30,7 +31,6 @@ class AuthenticationTest extends TestCase
 
     public function test_registration_requires_email_confirmation_before_opening_the_dashboard(): void
     {
-        Notification::fake();
         $password = 'uma senha longa de teste';
 
         $this->post(route('register.store'), [
@@ -50,10 +50,15 @@ class AuthenticationTest extends TestCase
         $this->get(route('settings'))->assertRedirectToRoute('verification.notice');
         $this->get(route('verification.notice'))->assertOk()->assertSee('ana@example.com');
 
-        Notification::assertSentTo($user, VerifyEmail::class);
-        $mail = Notification::sent($user, VerifyEmail::class)->sole()->toMail($user);
-        $this->assertSame('Confirme seu e-mail no Flumen', $mail->subject);
-        $this->get($mail->actionUrl)->assertRedirectToRoute('dashboard');
+        $mail = Mail::mailer('array')->getSymfonyTransport()->messages()->sole()->getOriginalMessage();
+        $this->assertSame('Confirme seu e-mail no Flumen', $mail->getSubject());
+        $this->assertSame($user->email, $mail->getTo()[0]->getAddress());
+        $this->assertStringContainsString('lang="pt-BR"', $mail->getHtmlBody());
+        $this->assertStringContainsString('flumen-logo.png', $mail->getHtmlBody());
+        $this->assertStringContainsString('Confirmar meu e-mail', $mail->getHtmlBody());
+        $this->assertSame(1, preg_match('~^https?://\S+$~m', $mail->getTextBody(), $link));
+        $this->assertStringContainsString('href="'.e($link[0]).'"', $mail->getHtmlBody());
+        $this->get($link[0])->assertRedirectToRoute('dashboard');
 
         $this->assertTrue($user->refresh()->hasVerifiedEmail());
         $this->get(route('dashboard'))->assertOk()->assertSee('Olá, Ana Silva.');
