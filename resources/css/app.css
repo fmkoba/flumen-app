@@ -7,3 +7,191 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@theme {
+    --color-paper: #f4f6f4;
+    --color-ink: #12272e;
+    --color-muted: #52646b;
+    --color-line: #dbe4e1;
+    --color-mint: #a6e7c2;
+}
+
+@layer base {
+    :focus-visible {
+        outline: 3px solid #238169;
+        outline-offset: 4px;
+    }
+}
+
+@layer components {
+    .page-width {
+        @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8 lg:px-10;
+    }
+
+    .skip-link {
+        @apply sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-3;
+    }
+
+    .brand {
+        @apply inline-flex items-center gap-2.5 text-[1.6rem] leading-none font-bold tracking-[-0.06em];
+    }
+
+    .brand-mark {
+        @apply flex size-8 shrink-0 flex-col justify-center gap-[3px] rounded-[9px] bg-ink px-[7px];
+    }
+
+    .brand-mark i {
+        @apply block h-[3px] rounded-full bg-mint;
+        transform: skewY(-15deg);
+    }
+
+    .brand-mark i:nth-child(2) {
+        @apply ml-1;
+    }
+
+    .brand-mark i:nth-child(3) {
+        @apply mr-1;
+    }
+
+    .button {
+        @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-5 rounded-lg border border-transparent px-5 text-sm font-bold transition-colors;
+    }
+
+    .button-small {
+        @apply min-h-10 px-3 sm:px-4;
+    }
+
+    .button-primary {
+        @apply bg-ink text-white hover:bg-[#254853];
+    }
+
+    .button-outline {
+        @apply border-line hover:bg-white;
+    }
+
+    .button-mint {
+        @apply bg-mint text-ink hover:bg-[#c5f4d9];
+    }
+
+    .button-light {
+        @apply border-white/40 text-white hover:bg-white/10;
+    }
+
+    .hero a:focus-visible {
+        @apply outline-mint;
+    }
+
+    .nav-link {
+        @apply text-sm font-semibold hover:underline;
+    }
+
+    .text-link {
+        @apply font-semibold text-ink underline underline-offset-4;
+    }
+
+    .hero {
+        @apply isolate grid overflow-hidden rounded-3xl bg-[#112d36] text-white md:min-h-[30rem] md:grid-cols-[1.08fr_1fr];
+    }
+
+    .hero-copy {
+        @apply relative z-10 flex flex-col items-start justify-center px-6 py-11 sm:px-10 lg:px-13;
+    }
+
+    .eyebrow {
+        @apply text-xs font-bold tracking-[0.14em] uppercase;
+    }
+
+    .hero h1 {
+        @apply mt-5 text-[clamp(2.65rem,5.1vw,4.75rem)] leading-[0.99] font-semibold tracking-[-0.062em];
+    }
+
+    .hero h1 span {
+        @apply block text-mint;
+    }
+
+    .hero-description {
+        @apply mt-5 mb-7 max-w-[33ch] text-base leading-relaxed text-[#d2e2df] sm:text-lg;
+    }
+
+    .hero-photo {
+        @apply relative min-h-50 md:min-h-0;
+    }
+
+    .hero-photo img {
+        @apply absolute inset-0 size-full object-cover;
+        object-position: 54% center;
+        filter: saturate(0.78);
+    }
+
+    .hero-photo::after {
+        @apply absolute inset-0 content-[''];
+        background: linear-gradient(180deg, #112d36, transparent 36%), #0b564528;
+    }
+
+    @media (min-width: 48rem) {
+        .hero-photo::after {
+            background: linear-gradient(90deg, #112d36, transparent 36%), #0b564528;
+        }
+    }
+
+    .section-title {
+        @apply text-3xl font-semibold leading-tight tracking-[-0.045em] sm:text-4xl;
+    }
+
+    .feature {
+        @apply rounded-xl border border-line bg-white p-6;
+    }
+
+    .feature h3 {
+        @apply text-xl font-bold tracking-[-0.03em];
+    }
+
+    .feature h3::before {
+        @apply mb-4 block h-1 w-8 rounded-full bg-[#438e76] content-[''];
+    }
+
+    .feature p {
+        @apply mt-2 max-w-[36ch] text-sm leading-relaxed text-muted;
+    }
+
+    .account-photo {
+        @apply relative isolate items-end overflow-hidden rounded-3xl bg-[#112d36] p-8 text-mint lg:p-10;
+    }
+
+    .account-photo img {
+        @apply absolute inset-0 -z-20 size-full object-cover;
+    }
+
+    .account-photo::after {
+        @apply absolute inset-0 -z-10 content-[''];
+        background: linear-gradient(180deg, #112d3633, #112d36 90%);
+    }
+
+    .account-photo p {
+        @apply text-4xl leading-tight font-semibold tracking-[-0.05em];
+    }
+
+    .form-card {
+        @apply rounded-3xl border border-line bg-white p-6 sm:p-9;
+    }
+
+    .field {
+        @apply grid gap-1.5;
+    }
+
+    .field label {
+        @apply text-sm font-semibold;
+    }
+
+    .field input {
+        @apply min-h-11 w-full rounded-lg border border-[#a9bab7] bg-white px-3 py-2;
+    }
+
+    .field input[aria-invalid="true"] {
+        @apply border-red-700;
+    }
+
+    .field-error {
+        @apply text-sm text-red-700;
+    }
+}
