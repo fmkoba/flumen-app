@@ -7,6 +7,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -26,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::define('manage-users', fn (User $user): bool => $user->is_super_admin
+            && $user->hasVerifiedEmail()
+            && $user->suspended_at === null);
+
         RateLimiter::for('login', function (Request $request): array {
             $email = $request->input('email');
             $account = is_string($email) ? Str::lower(trim($email)) : '';

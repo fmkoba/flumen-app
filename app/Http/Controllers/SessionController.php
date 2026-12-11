@@ -25,7 +25,7 @@ class SessionController extends Controller
         $password = $credentials['password'];
 
         if (strlen($password) > 72 || str_contains($password, "\0") || ! Auth::attempt([
-            fn (Builder $query) => $query->whereRaw('LOWER(email) = ?', [$email]),
+            fn (Builder $query) => $query->whereRaw('LOWER(email) = ?', [$email])->whereNull('suspended_at'),
             'password' => $password,
         ])) {
             throw ValidationException::withMessages(['email' => 'E-mail ou senha inválidos.']);

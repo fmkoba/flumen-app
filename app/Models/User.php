@@ -26,7 +26,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_super_admin' => 'boolean',
             'password' => 'hashed',
+            'suspended_at' => 'datetime',
         ];
     }
 }
