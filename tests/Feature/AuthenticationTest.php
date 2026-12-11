@@ -3,8 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -23,8 +28,9 @@ class AuthenticationTest extends TestCase
         $this->get(route('login'))->assertOk()->assertSee('Entre na sua conta');
     }
 
-    public function test_a_visitor_can_register_and_open_their_account_area(): void
+    public function test_registration_requires_email_confirmation_before_opening_the_dashboard(): void
     {
+        Notification::fake();
         $password = 'uma senha longa de teste';
 
         $this->post(route('register.store'), [
@@ -33,15 +39,97 @@ class AuthenticationTest extends TestCase
             'password' => $password,
             'password_confirmation' => $password,
             'email_verified_at' => now(),
-        ])->assertRedirectToRoute('dashboard');
+        ])->assertRedirectToRoute('verification.notice')->assertSessionHas('verification-status', 'sent');
 
         $user = User::where('email', 'ana@example.com')->sole();
 
         $this->assertAuthenticatedAs($user);
         $this->assertTrue(Hash::check($password, $user->password));
         $this->assertNull($user->email_verified_at);
+        $this->get(route('dashboard'))->assertRedirectToRoute('verification.notice');
+        $this->get(route('settings'))->assertRedirectToRoute('verification.notice');
+        $this->get(route('verification.notice'))->assertOk()->assertSee('ana@example.com');
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+        $mail = Notification::sent($user, VerifyEmail::class)->sole()->toMail($user);
+        $this->assertSame('Confirme seu e-mail no Flumen', $mail->subject);
+        $this->get($mail->actionUrl)->assertRedirectToRoute('dashboard');
+
+        $this->assertTrue($user->refresh()->hasVerifiedEmail());
         $this->get(route('dashboard'))->assertOk()->assertSee('Olá, Ana Silva.');
         $this->get(route('register'))->assertRedirectToRoute('dashboard');
+    }
+
+    public function test_an_unverified_user_can_retry_when_the_first_email_fails(): void
+    {
+        Event::listen(MessageSending::class, function (): void {
+            throw new TransportException('Test transport unavailable.');
+        });
+
+        $password = 'uma senha longa de teste';
+        $this->post(route('register.store'), [
+            'name' => 'Ana Silva',
+            'email' => 'ana@example.com',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ])->assertRedirectToRoute('verification.notice')->assertSessionHas('verification-status', 'failed');
+
+        $user = User::where('email', 'ana@example.com')->sole();
+        $this->assertAuthenticatedAs($user);
+        $this->get(route('verification.notice'))->assertSee('Não foi possível enviar o e-mail.');
+
+        Notification::fake();
+        $this->post(route('verification.send'))
+            ->assertRedirectToRoute('verification.notice')->assertSessionHas('verification-status', 'sent');
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_verification_rejects_expired_links_and_links_for_another_account(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $otherUser = User::factory()->unverified()->create();
+        $link = (new VerifyEmail)->toMail($user)->actionUrl;
+
+        $this->actingAs($otherUser)->get($link)->assertForbidden();
+        $this->assertFalse($user->refresh()->hasVerifiedEmail());
+        $this->assertFalse($otherUser->refresh()->hasVerifiedEmail());
+
+        $this->travel(61)->minutes();
+        $this->flushSession();
+        $this->actingAs($user)->get($link)->assertForbidden();
+        $this->assertFalse($user->refresh()->hasVerifiedEmail());
+    }
+
+    public function test_password_change_requires_the_current_password_and_replaces_it(): void
+    {
+        $user = User::factory()->create();
+        $password = 'uma nova senha de teste';
+        $newPassword = [
+            'password' => $password,
+            'password_confirmation' => $password,
+        ];
+
+        $this->get(route('settings'))->assertRedirectToRoute('login');
+        $this->actingAs($user)->get(route('settings'))->assertOk()->assertSee('Alterar senha');
+        $this->from(route('settings'))->put(route('settings.password.update'), $newPassword + [
+            'current_password' => 'senha incorreta',
+        ])->assertRedirectToRoute('settings')->assertSessionHasErrors('current_password');
+        $this->assertTrue(Hash::check('password', $user->refresh()->password));
+
+        $this->put(route('settings.password.update'), $newPassword + [
+            'current_password' => 'password',
+        ])->assertRedirectToRoute('settings');
+
+        $this->assertTrue(Hash::check($password, $user->refresh()->password));
+        $this->get(route('settings'))->assertOk()->assertSee('Senha atualizada com sucesso.');
+        $this->assertAuthenticatedAs($user);
+
+        $this->post(route('logout'))->assertRedirectToRoute('home');
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => $password])
+            ->assertRedirectToRoute('dashboard');
     }
 
     public function test_registration_rejects_an_existing_email_even_when_case_differs(): void

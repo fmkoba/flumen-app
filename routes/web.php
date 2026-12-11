@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AccountSettingsController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SessionController;
 use Illuminate\Support\Facades\Route;
@@ -13,7 +15,19 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:registration')->name('register.store');
 });
 
-Route::middleware('auth')->group(function (): void {
-    Route::view('/dashboard', 'dashboard')->name('dashboard');
+Route::middleware(['auth', 'auth.session'])->group(function (): void {
+    Route::get('/email/verify', [EmailVerificationController::class, 'show'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware('signed')->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:3,1,verification-send')->name('verification.send');
+
+    Route::middleware('verified')->group(function (): void {
+        Route::view('/dashboard', 'dashboard')->name('dashboard');
+        Route::view('/settings', 'account-settings')->name('settings');
+        Route::put('/settings/password', [AccountSettingsController::class, 'updatePassword'])
+            ->middleware('throttle:6,1,account-password')->name('settings.password.update');
+    });
+
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
 });

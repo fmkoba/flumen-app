@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -34,5 +37,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('registration', fn (Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
+
+        VerifyEmail::toMailUsing(fn (User $user, string $url): MailMessage => (new MailMessage)
+            ->subject('Confirme seu e-mail no Flumen')
+            ->greeting('Olá, '.$user->name.'!')
+            ->line('Confirme seu e-mail para ativar sua conta no Flumen.')
+            ->action('Confirmar meu e-mail', $url)
+            ->line('Se você não criou esta conta, pode ignorar este e-mail.')
+            ->salutation('Equipe Flumen'));
     }
 }
