@@ -4,14 +4,14 @@
     <div class="page-width pb-14 pt-8 sm:pb-18 sm:pt-11">
         <section class="hero" aria-labelledby="home-title">
             <div class="hero-copy">
-                <p class="eyebrow text-mint">Flumen · Saneamento e infraestrutura</p>
+                <p class="eyebrow text-hero-copy">Flumen · Saneamento e infraestrutura</p>
                 <h1 id="home-title">Gestão contratual <span>de ponta a ponta.</span></h1>
                 <p class="hero-description">A nova versão web do Sistema de Gestão Contratual, da planilha do contrato à medição da obra.</p>
                 <div class="flex flex-wrap gap-3">
                     @auth
-                        <a href="{{ route('dashboard') }}" class="button button-mint">Minha área <span aria-hidden="true">↗</span></a>
+                        <a href="{{ route('dashboard') }}" class="button button-on-dark">Minha área <span aria-hidden="true">↗</span></a>
                     @else
-                        <a href="{{ route('register') }}" class="button button-mint">Criar minha conta <span aria-hidden="true">↗</span></a>
+                        <a href="{{ route('register') }}" class="button button-on-dark">Criar minha conta <span aria-hidden="true">↗</span></a>
                         <a href="{{ route('login') }}" class="button button-light">Entrar</a>
                     @endauth
                 </div>

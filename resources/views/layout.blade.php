@@ -10,7 +10,7 @@
     </head>
     <body class="flex min-h-screen flex-col bg-paper text-ink antialiased">
         <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
-        <header class="border-b border-line">
+        <header class="border-b border-line bg-white">
             <div class="page-width flex min-h-17 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
                 <a href="{{ route('home') }}" class="brand" aria-label="Flumen, início">
                     <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>

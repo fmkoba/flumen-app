@@ -6,19 +6,20 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-}
-
-@theme {
-    --color-paper: #f4f6f4;
-    --color-ink: #12272e;
-    --color-muted: #52646b;
-    --color-line: #dbe4e1;
-    --color-mint: #a6e7c2;
+    --color-paper: #edf4fc;
+    --color-ink: #142b43;
+    --color-muted: #49627a;
+    --color-line: #d6e4f2;
+    --color-navy: #102d52;
+    --color-accent: #1b5b9a;
+    --color-pale: #e3effc;
+    --color-hero: #193b61;
+    --color-hero-copy: #d1e6fb;
 }
 
 @layer base {
     :focus-visible {
-        outline: 3px solid #238169;
+        outline: 3px solid var(--color-accent);
         outline-offset: 4px;
     }
 }
@@ -37,11 +38,11 @@
     }
 
     .brand-mark {
-        @apply flex size-8 shrink-0 flex-col justify-center gap-[3px] rounded-[9px] bg-ink px-[7px];
+        @apply flex size-8 shrink-0 flex-col justify-center gap-[3px] rounded-[9px] bg-navy px-[7px];
     }
 
     .brand-mark i {
-        @apply block h-[3px] rounded-full bg-mint;
+        @apply block h-[3px] rounded-full bg-pale;
         transform: skewY(-15deg);
     }
 
@@ -62,15 +63,15 @@
     }
 
     .button-primary {
-        @apply bg-ink text-white hover:bg-[#254853];
+        @apply bg-accent text-white hover:bg-navy;
     }
 
     .button-outline {
-        @apply border-line hover:bg-white;
+        @apply border-line hover:bg-pale;
     }
 
-    .button-mint {
-        @apply bg-mint text-ink hover:bg-[#c5f4d9];
+    .button-on-dark {
+        @apply bg-pale text-navy hover:bg-white;
     }
 
     .button-light {
@@ -78,7 +79,7 @@
     }
 
     .hero a:focus-visible {
-        @apply outline-mint;
+        @apply outline-[#69a8e3];
     }
 
     .nav-link {
@@ -86,11 +87,11 @@
     }
 
     .text-link {
-        @apply font-semibold text-ink underline underline-offset-4;
+        @apply font-semibold text-accent underline underline-offset-4;
     }
 
     .hero {
-        @apply isolate grid overflow-hidden rounded-3xl bg-[#112d36] text-white md:min-h-[30rem] md:grid-cols-[1.08fr_1fr];
+        @apply isolate grid overflow-hidden rounded-3xl bg-hero text-white md:min-h-[30rem] md:grid-cols-[1.08fr_1fr];
     }
 
     .hero-copy {
@@ -106,11 +107,11 @@
     }
 
     .hero h1 span {
-        @apply block text-mint;
+        @apply block text-hero-copy;
     }
 
     .hero-description {
-        @apply mt-5 mb-7 max-w-[33ch] text-base leading-relaxed text-[#d2e2df] sm:text-lg;
+        @apply mt-5 mb-7 max-w-[33ch] text-base leading-relaxed text-hero-copy sm:text-lg;
     }
 
     .hero-photo {
@@ -125,12 +126,12 @@
 
     .hero-photo::after {
         @apply absolute inset-0 content-[''];
-        background: linear-gradient(180deg, #112d36, transparent 36%), #0b564528;
+        background: linear-gradient(180deg, var(--color-hero), transparent 36%), color-mix(in srgb, var(--color-accent) 16%, transparent);
     }
 
     @media (min-width: 48rem) {
         .hero-photo::after {
-            background: linear-gradient(90deg, #112d36, transparent 36%), #0b564528;
+            background: linear-gradient(90deg, var(--color-hero), transparent 36%), color-mix(in srgb, var(--color-accent) 16%, transparent);
         }
     }
 
@@ -147,7 +148,7 @@
     }
 
     .feature h3::before {
-        @apply mb-4 block h-1 w-8 rounded-full bg-[#438e76] content-[''];
+        @apply mb-4 block h-1 w-8 rounded-full bg-accent content-[''];
     }
 
     .feature p {
@@ -155,7 +156,7 @@
     }
 
     .account-photo {
-        @apply relative isolate items-end overflow-hidden rounded-3xl bg-[#112d36] p-8 text-mint lg:p-10;
+        @apply relative isolate items-end overflow-hidden rounded-3xl bg-hero p-8 text-hero-copy lg:p-10;
     }
 
     .account-photo img {
@@ -164,7 +165,7 @@
 
     .account-photo::after {
         @apply absolute inset-0 -z-10 content-[''];
-        background: linear-gradient(180deg, #112d3633, #112d36 90%);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--color-hero) 20%, transparent), var(--color-hero) 90%);
     }
 
     .account-photo p {
@@ -184,7 +185,7 @@
     }
 
     .field input {
-        @apply min-h-11 w-full rounded-lg border border-[#a9bab7] bg-white px-3 py-2;
+        @apply min-h-11 w-full rounded-lg border border-[#b8cde3] bg-white px-3 py-2;
     }
 
     .field input[aria-invalid="true"] {
