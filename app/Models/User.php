@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -16,6 +17,17 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /** @return BelongsToMany<Contract, $this> */
+    public function contracts(): BelongsToMany
+    {
+        return $this->belongsToMany(Contract::class)->withPivot('assignment_role');
+    }
+
+    public function isSystemAdministrator(): bool
+    {
+        return $this->is_super_admin && $this->hasVerifiedEmail() && $this->suspended_at === null;
+    }
 
     /**
      * Get the attributes that should be cast.

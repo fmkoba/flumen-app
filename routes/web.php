@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\ContractController;
+use App\Http\Controllers\ContractRegistrationController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SessionController;
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Models\Contract;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -29,6 +32,19 @@ Route::middleware(['auth', 'auth.session', EnsureAccountIsActive::class])->group
         Route::view('/settings', 'account-settings')->name('settings');
         Route::put('/settings/password', [AccountSettingsController::class, 'updatePassword'])
             ->middleware('throttle:6,1,account-password')->name('settings.password.update');
+
+        Route::get('/contracts', [ContractController::class, 'index'])
+            ->can('viewAny', Contract::class)->name('contracts.index');
+        Route::get('/contracts/create', [ContractRegistrationController::class, 'create'])
+            ->can('create', Contract::class)->name('contracts.create');
+        Route::post('/contracts', [ContractRegistrationController::class, 'store'])
+            ->can('create', Contract::class)->name('contracts.store');
+        Route::get('/contracts/{contract}', [ContractController::class, 'show'])
+            ->whereNumber('contract')->can('view', 'contract')->name('contracts.show');
+        Route::patch('/contracts/{contract}', [ContractController::class, 'update'])
+            ->whereNumber('contract')->can('update', 'contract')->name('contracts.update');
+        Route::get('/contracts/{contract}/workbook', [ContractController::class, 'download'])
+            ->whereNumber('contract')->can('view', 'contract')->name('contracts.workbook');
 
         Route::middleware('can:manage-users')->prefix('admin/users')->name('admin.users.')->group(function (): void {
             Route::get('/', [AdminUserController::class, 'index'])->name('index');

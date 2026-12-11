@@ -27,7 +27,11 @@ class AdminUserTest extends TestCase
         $matching = User::factory()->unverified()->create(['email' => 'projeto_1@example.test']);
         $other = User::factory()->create(['email' => 'projetoa1@example.test']);
 
-        $this->actingAs($admin)->get(route('admin.users.index', ['search' => 'PROJETO_1']))
+        $this->actingAs($admin)->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('Administrador do sistema');
+
+        $this->get(route('admin.users.index', ['search' => 'PROJETO_1']))
             ->assertOk()
             ->assertSee($matching->email)
             ->assertSee('E-mail pendente')
@@ -85,6 +89,6 @@ class AdminUserTest extends TestCase
         $this->assertTrue($candidate->refresh()->is_super_admin);
 
         $this->artisan('users:promote', ['email' => $candidate->email])
-            ->expectsOutput('A conta já tem acesso de superadministrador.')->assertSuccessful();
+            ->expectsOutput('A conta já tem acesso de administrador do sistema.')->assertSuccessful();
     }
 }

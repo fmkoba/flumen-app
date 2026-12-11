@@ -36,7 +36,7 @@
 
                         <div class="text-sm">
                             <p class="font-semibold {{ $user->suspended_at ? 'text-red-700' : 'text-ink' }}">
-                                {{ $user->suspended_at ? 'Suspensa' : ($user->is_super_admin ? 'Superadministrador' : 'Ativa') }}
+                                {{ $user->suspended_at ? 'Suspensa' : ($user->is_super_admin ? 'Administrador do sistema' : 'Ativa') }}
                             </p>
                             <p class="text-muted">{{ $user->hasVerifiedEmail() ? 'E-mail confirmado' : 'E-mail pendente' }}</p>
                         </div>
